@@ -131,8 +131,8 @@ def main():
     parser.add_argument("--output-root", type=Path, default=Path("outputs"))
     parser.add_argument("--swanlab-project")
     parser.add_argument("--swanlab-workspace")
-    parser.add_argument("--modelscope-repo", nargs="?", const="R23echo/ppo-data-pruning",
-                        help="Upload to ModelScope (default repository when flag is given: R23echo/ppo-data-pruning)")
+    parser.add_argument("--modelscope-repo", nargs="?", const="PPO_Data_Pruning/data_pruning",
+                        help="Upload to ModelScope (default repository when flag is given: PPO_Data_Pruning/data_pruning)")
     parser.add_argument("--modelscope-prefix", default="experiments")
     args = parser.parse_args()
     if not (args.swanlab_project or args.modelscope_repo):
