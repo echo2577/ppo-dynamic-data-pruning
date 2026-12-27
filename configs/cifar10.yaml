@@ -1,0 +1,28 @@
+# CIFAR-10 Main Experiment Configuration
+dataset:
+  name: "cifar10"
+  num_classes: 10
+  input_size: 32
+  split_sizes:
+    train_pool: 45000
+    ctrl_val: 2500
+    model_val: 2500
+  state_probe_per_class: 100
+
+training:
+  total_epochs: 100
+  warmup_epochs: 5
+  decision_interval: 5
+  batch_size: 128
+  lr: 0.1
+  target_accuracy: 0.90
+
+scoring:
+  clusters_per_class: 5
+
+proxy:
+  subset_size: 10000
+  total_epochs: 40
+  warmup_epochs: 5
+  decision_interval: 5
+  num_episodes: 20

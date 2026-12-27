@@ -1,0 +1,54 @@
+# Fast Synthetic Smoke Test Configuration (runs in seconds on CPU/GPU)
+project:
+  output_root: "outputs_smoke"
+  num_workers: 0
+  pin_memory: false
+  use_amp: false
+
+seeds:
+  classifier_seeds: [42]
+
+dataset:
+  name: "synthetic"
+  num_classes: 5
+  input_size: 32
+  split_sizes:
+    train_pool: 100
+    ctrl_val: 30
+    model_val: 30
+    test: 30
+  state_probe_per_class: 4
+
+model:
+  formal_arch: "proxy_cnn"    # Fast on CPU; ResNet-18 is still explicitly verified in verify_pipeline.py
+  proxy_arch: "proxy_cnn"
+
+training:
+  total_epochs: 6
+  warmup_epochs: 2
+  decision_interval: 2
+  batch_size: 32
+  eval_batch_size: 64
+  lr: 0.05
+  target_accuracy: 0.30
+
+scoring:
+  refresh_fraction: 0.5
+  age_cap: 6
+  neighbor_sample_size: 15
+  neighbor_top_k: 5
+  clusters_per_class: 2
+  explore_ratio: 0.10
+
+proxy:
+  subset_size: 60
+  total_epochs: 6
+  warmup_epochs: 2
+  decision_interval: 2
+  batch_size: 32
+  num_episodes: 3
+
+ppo:
+  rollout_size: 6
+  minibatch_size: 3
+  update_epochs: 2

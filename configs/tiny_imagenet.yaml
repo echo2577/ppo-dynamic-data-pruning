@@ -1,0 +1,30 @@
+# Tiny-ImageNet Main Experiment Configuration
+# Official train: 100,000 images (200 classes x 500). Official labeled val: 10,000 images (used as final test).
+dataset:
+  name: "tiny_imagenet"
+  num_classes: 200
+  input_size: 64
+  split_sizes:
+    train_pool: 90000
+    ctrl_val: 5000
+    model_val: 5000
+  state_probe_per_class: 5
+
+training:
+  total_epochs: 100
+  warmup_epochs: 5
+  decision_interval: 5
+  batch_size: 128
+  lr: 0.1
+  target_accuracy: 0.55        # Development starting point; lock after dev validation
+
+scoring:
+  clusters_per_class: 3
+  neighbor_sample_size: 128
+
+proxy:
+  subset_size: 20000
+  total_epochs: 40
+  warmup_epochs: 5
+  decision_interval: 5
+  num_episodes: 20

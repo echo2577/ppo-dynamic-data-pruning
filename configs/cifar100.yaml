@@ -1,0 +1,29 @@
+# CIFAR-100 Mandatory Supplementary Verification Configuration
+dataset:
+  name: "cifar100"
+  num_classes: 100
+  input_size: 32
+  split_sizes:
+    train_pool: 45000
+    ctrl_val: 2500
+    model_val: 2500
+  state_probe_per_class: 10
+
+training:
+  total_epochs: 100
+  warmup_epochs: 5
+  decision_interval: 5
+  batch_size: 128
+  lr: 0.1
+  target_accuracy: 0.68        # Development starting point; lock after dev validation
+
+scoring:
+  clusters_per_class: 3
+  neighbor_sample_size: 128
+
+proxy:
+  subset_size: 10000
+  total_epochs: 40
+  warmup_epochs: 5
+  decision_interval: 5
+  num_episodes: 20
