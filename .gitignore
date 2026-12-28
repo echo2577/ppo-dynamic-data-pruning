@@ -6,4 +6,5 @@ data/
 outputs/
 outputs_smoke/
 .pytest_cache/
-docs
+docs/*
+!docs/EXPERIMENT_RUNBOOK_TEAM.md
