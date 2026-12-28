@@ -66,7 +66,7 @@ cat outputs/dev/interval_sweep/cifar10/sweep_seed42.json
 python scripts/run_suite.py --exp main_50 --dataset cifar10
 
 # 自动上传到 SwanLab + 魔搭 ModelScope
-python scripts/publish_results.py --output-root outputs --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/cifar10_exp1
+python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/cifar10_exp1
 ```
 
 ---
@@ -104,7 +104,7 @@ OMP_NUM_THREADS=2 python scripts/run_experiment.py --config configs/cifar10.yaml
 wait
 
 python scripts/run_experiment.py analyze
-python scripts/publish_results.py --output-root outputs --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/cifar10_exp2_4
+python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/cifar10_exp2_4
 ```
 
 ---
@@ -123,7 +123,7 @@ OMP_NUM_THREADS=2 python scripts/run_suite.py --exp cifar100 --no-analyze > logs
 wait
 
 python scripts/run_experiment.py analyze
-python scripts/publish_results.py --output-root outputs --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/cifar10_noise_cifar100
+python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/cifar10_noise_cifar100
 ```
 
 ---
@@ -145,7 +145,7 @@ for m in full_budget random_static random_dynamic el2n_static fixed_multiscore p
 done
 
 python scripts/run_experiment.py analyze
-python scripts/publish_results.py --output-root outputs --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/tiny_imagenet
+python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/tiny_imagenet
 ```
 
 ---
@@ -165,7 +165,7 @@ OMP_NUM_THREADS=2 python scripts/run_suite.py --exp opt_global_topk --dataset ci
 wait
 
 python scripts/run_experiment.py analyze
-python scripts/publish_results.py --output-root outputs --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/optional
+python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/optional
 ```
 
 ---
@@ -180,7 +180,7 @@ OMP_NUM_THREADS=2 python scripts/run_suite.py --exp all_mandatory --seeds 44 --n
 wait
 
 python scripts/run_experiment.py analyze
-python scripts/publish_results.py --output-root outputs --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/seeds_43_44
+python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/seeds_43_44
 ```
 
 ---
@@ -190,7 +190,7 @@ python scripts/publish_results.py --output-root outputs --swanlab-project ppo-da
 | 场景 | 命令 / 做法 |
 |---|---|
 | **实时看并发进度与显存** | `watch -n 2 nvidia-smi` / `tail -f logs/c10_b50_ppo.log` |
-| **单独补上传** | `python scripts/publish_results.py --output-root outputs --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/<实验模块名>` |
+| **单独补上传** | `python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/<实验模块名>` |
 | **只传 SwanLab / 只传魔搭** | 只保留 `--swanlab-project ...` 或只保留 `--modelscope-repo ...` 即可 |
 | **短程试跑与正式跑隔离** | 传 `--output-root outputs_dev` |
 | **改配置重跑 / 强制重跑** | 改配置会自动触发指纹失效重算；配置未改但需强制重跑时加 `--force` |
