@@ -2,7 +2,7 @@ __pycache__/
 *.py[cod]
 *.pt
 *.npz
-data/
+/data/
 outputs/
 outputs_smoke/
 .pytest_cache/
