@@ -54,7 +54,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     p_ppo.add_argument("--budget", type=float, default=0.50)
     p_ppo.add_argument("--seed", type=int, default=42, help="Classifier seed (ppo_seed derived automatically)")
     p_ppo.add_argument("--variant", type=str, default="standard",
-                       choices=["standard", "no_redundancy_cluster", "state_epoch_only", "global_topk"])
+                       choices=["standard", "state_epoch_only", "global_topk"])
     p_ppo.add_argument("--interval", type=int, default=None)
     p_ppo.add_argument("--force", action="store_true")
 
@@ -69,7 +69,7 @@ def main(argv: Optional[List[str]] = None) -> None:
     p_eval.add_argument("--ppo-ckpt", type=str, default=None, help="Explicit frozen PPO checkpoint path to reuse")
     p_eval.add_argument("--force", action="store_true")
 
-    p_int = sub.add_parser("interval_sweep", help="Dev Exp 5: Compare proxy decision intervals (1, 3, 5)")
+    p_int = sub.add_parser("interval_sweep", help="Dev Exp 4: Compare proxy decision intervals (1, 3, 5)")
     p_int.add_argument("--intervals", type=int, nargs="+", default=[1, 3, 5])
     p_int.add_argument("--budget", type=float, default=0.50)
     p_int.add_argument("--seed", type=int, default=42)

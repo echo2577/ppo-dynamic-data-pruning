@@ -317,9 +317,8 @@ def run_formal_method(
         if method in ("fixed_multiscore", "ppo_dynamic"):
             standalone_extra_sec["warmup_scoring"] = float(w_durs.get("warmup_scoring", 0.0))
             budget.scoring_forward_passes += int(warmup_meta.get("warmup_scoring_fwd", 0))
-            if variant != "no_redundancy_cluster":
-                standalone_extra_sec["warmup_feature_cluster"] = float(w_durs.get("warmup_feature_cluster", 0.0))
-                budget.scoring_forward_passes += int(warmup_meta.get("warmup_feature_fwd", 0))
+            standalone_extra_sec["warmup_feature_cluster"] = float(w_durs.get("warmup_feature_cluster", 0.0))
+            budget.scoring_forward_passes += int(warmup_meta.get("warmup_feature_fwd", 0))
             if method == "ppo_dynamic":
                 standalone_extra_sec["warmup_probe"] = float(w_durs.get("warmup_probe", 0.0))
                 budget.state_probe_forward_passes += int(warmup_meta.get("anchor_probe_fwd", 0))
@@ -461,11 +460,8 @@ def run_formal_method(
             state_ext.prev_epoch = warmup_meta.get("anchor_probe_epoch")
 
         fixed_w = np.asarray(sc_cfg.get("fixed_weights", [0.25, 0.25, 0.25, 0.25]), dtype=np.float32)
-        if variant == "no_redundancy_cluster":
-            fixed_w = np.array([fixed_w[0], fixed_w[1], fixed_w[2], 0.0], dtype=np.float32)
-            fixed_w = fixed_w / max(1e-8, fixed_w.sum())
 
-        use_cluster_quota = variant != "no_redundancy_cluster"
+        use_cluster_quota = True
         global_topk = variant == "global_topk"
 
         for cyc_idx, (cycle_epochs, num_select) in enumerate(cycles):

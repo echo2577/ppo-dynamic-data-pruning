@@ -88,7 +88,7 @@ def run_budget_comparison(cfg: Dict, paths: PathManager, seeds: List[int], devic
 
 
 def run_ppo_variant(cfg: Dict, paths: PathManager, seeds: List[int], device, variant: str, force: bool = False) -> None:
-    """Train and evaluate a single PPO ablation variant @ 50% (covers Exp 4 & State Ablation)."""
+    """Train and evaluate a single PPO variant @ 50% (e.g. State Ablation)."""
     budget = float(cfg["budgets"]["main_budget"])
     for seed in seeds:
         bundle = load_dataset_bundle(cfg, paths, condition="clean", seed=seed)
@@ -102,8 +102,8 @@ def run_ppo_variant(cfg: Dict, paths: PathManager, seeds: List[int], device, var
         )
 
 
-def run_exp5_interval_sweep(cfg: Dict, paths: PathManager, seeds: List[int], device, force: bool = False) -> None:
-    """Experiment 5: Compare proxy decision intervals 1, 3, 5."""
+def run_exp4_interval_sweep(cfg: Dict, paths: PathManager, seeds: List[int], device, force: bool = False) -> None:
+    """Experiment 4: Compare proxy decision intervals 1, 3, 5."""
     budget = float(cfg["budgets"]["main_budget"])
     for seed in seeds:
         bundle = load_dataset_bundle(cfg, paths, condition="clean", seed=seed)
@@ -138,8 +138,8 @@ def run_stress_conditions(cfg: Dict, paths: PathManager, seeds: List[int], devic
             _run_methods(cfg, paths, b, CORE_THREE_METHODS, budget, seed, device, clean_ppo_ckpt, clean_ppo_meta, force)
 
 
-def run_exp7_cifar100(cfg: Dict, paths: PathManager, seeds: List[int], device, force: bool = False) -> None:
-    """Experiment 7: CIFAR-100 mandatory supplementary verification (Full Ref + 3 budgeted methods)."""
+def run_exp6_cifar100(cfg: Dict, paths: PathManager, seeds: List[int], device, force: bool = False) -> None:
+    """Experiment 6: CIFAR-100 mandatory supplementary verification (Full Ref + 3 budgeted methods)."""
     budget = float(cfg["budgets"]["main_budget"])
     for seed in seeds:
         bundle = load_dataset_bundle(cfg, paths, condition="clean", seed=seed)
@@ -196,7 +196,7 @@ def main(argv: Optional[List[str]] = None) -> None:
         type=str,
         required=True,
         choices=[
-            "main_50", "multi_budget", "ablation_redundancy", "interval_sweep",
+            "main_50", "multi_budget", "interval_sweep",
             "label_noise", "cifar100", "opt_state_ablation", "opt_duplicate",
             "opt_global_topk", "opt_cross_dataset", "all_mandatory", "analyze",
         ],
@@ -222,15 +222,13 @@ def main(argv: Optional[List[str]] = None) -> None:
         if args.include_90:
             budgets.extend(cfg["budgets"].get("optional_budgets", [0.90]))
         run_budget_comparison(cfg, paths, seeds, device, budgets, force=args.force)
-    elif args.exp == "ablation_redundancy":
-        run_ppo_variant(cfg, paths, seeds, device, "no_redundancy_cluster", force=args.force)
     elif args.exp == "interval_sweep":
-        run_exp5_interval_sweep(cfg, paths, seeds, device, force=args.force)
+        run_exp4_interval_sweep(cfg, paths, seeds, device, force=args.force)
     elif args.exp == "label_noise":
         run_stress_conditions(cfg, paths, seeds, device, ["noise_10", "noise_20"], force=args.force)
     elif args.exp == "cifar100":
         c100_cfg = _load_ds_cfg("cifar100", output_root=args.output_root, extra_override=args.override)
-        run_exp7_cifar100(c100_cfg, paths, seeds, device, force=args.force)
+        run_exp6_cifar100(c100_cfg, paths, seeds, device, force=args.force)
     elif args.exp == "opt_state_ablation":
         run_ppo_variant(cfg, paths, seeds, device, "state_epoch_only", force=args.force)
     elif args.exp == "opt_duplicate":
@@ -246,10 +244,9 @@ def main(argv: Optional[List[str]] = None) -> None:
             ds_cfg = _load_ds_cfg(ds, output_root=args.output_root, extra_override=args.override)
             run_budget_comparison(ds_cfg, paths, seeds, device, list(ds_cfg["budgets"]["multi_budgets"]), force=args.force)
         c10_cfg = _load_ds_cfg("cifar10", output_root=args.output_root, extra_override=args.override)
-        run_ppo_variant(c10_cfg, paths, seeds, device, "no_redundancy_cluster", force=args.force)
         run_stress_conditions(c10_cfg, paths, seeds, device, ["noise_10", "noise_20"], force=args.force)
         c100_cfg = _load_ds_cfg("cifar100", output_root=args.output_root, extra_override=args.override)
-        run_exp7_cifar100(c100_cfg, paths, seeds, device, force=args.force)
+        run_exp6_cifar100(c100_cfg, paths, seeds, device, force=args.force)
 
     if args.exp == "analyze" or not args.no_analyze:
         csv_p, md_p = aggregate_summaries(paths)

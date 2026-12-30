@@ -52,7 +52,7 @@ def _setup_and_warmup_proxy_episode(
     proxy_bsz = int(proxy_cfg.get("batch_size", 128))
     proxy_lr = float(proxy_cfg.get("lr", 0.05))
     eval_bsz = int(cfg["training"].get("eval_batch_size", 256))
-    disable_low_red = variant == "no_redundancy_cluster"
+    disable_low_red = False
     epoch_only = variant == "state_epoch_only"
 
     seed_everything(ep_seed)
@@ -154,7 +154,7 @@ def _evaluate_frozen_policy_on_proxy(
     eval_bsz = int(cfg["training"].get("eval_batch_size", 256))
     refresh_fraction = float(sc_cfg.get("refresh_fraction", 0.25))
     explore_ratio = float(sc_cfg.get("explore_ratio", 0.10))
-    use_cluster_quota = variant != "no_redundancy_cluster"
+    use_cluster_quota = True
     global_topk = variant == "global_topk"
 
     eval_rng = np.random.default_rng(eval_seed)
@@ -244,7 +244,6 @@ def train_ppo_policy(
 
     Variants:
     - "standard": 3-dim state, 4-metric weights, class+cluster quotas
-    - "no_redundancy_cluster": 3-dim state, 3-metric weights (LowRedundancy=0), class quota only
     - "state_epoch_only": 1-dim state (epoch_ratio only), 4-metric weights, class+cluster quotas
     - "global_topk": 3-dim state, 4-metric weights, global top-k + 10% random
     """
@@ -280,8 +279,8 @@ def train_ppo_policy(
     np_rng = np.random.default_rng(ppo_seed)
     use_amp = should_use_amp(cfg, device)
 
-    disable_low_red = variant == "no_redundancy_cluster"
-    use_cluster_quota = variant != "no_redundancy_cluster"
+    disable_low_red = False
+    use_cluster_quota = True
     epoch_only = variant == "state_epoch_only"
     global_topk = variant == "global_topk"
 

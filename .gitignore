@@ -3,7 +3,8 @@ __pycache__/
 *.pt
 *.npz
 /data/
-outputs/
+outputs/*
+!outputs/analysis/
 outputs_smoke/
 .pytest_cache/
 docs/*

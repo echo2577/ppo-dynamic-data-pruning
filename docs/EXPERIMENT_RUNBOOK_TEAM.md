@@ -41,15 +41,15 @@ mkdir -p logs
 
 为了同时保证**论文计时/达标时间严谨公平**和**最大化 GPU 利用率**：
 
-1. **A 类（单卡单进程独占，保计时公平）**：**实验 5（决策间隔）**、**CIFAR-10 & Tiny-ImageNet 实验 1（50% 主比较 + 共享预热）**。这批直接决定部署耗时、冷启动成本、达标时间（实验 3）和回本门槛 `M`，必须**独占 GPU**且**同组内使用同一型号显卡**。
-2. **B 类（单卡 2–3 进程并行，压总时长）**：**实验 2（补 30% & 70%）**、**实验 4（消融）**、**实验 6（标签噪声）**、**实验 7（CIFAR-100）**、**全部选做实验**及 **3 种子补跑**。这批核心看准确率、配对差与鲁棒性，并发零影响（CIFAR 3 进程/波，Tiny-ImageNet 2 进程/波，统一 `OMP_NUM_THREADS=2`）。
+1. **A 类（单卡单进程独占，保计时公平）**：**实验 4（决策间隔）**、**CIFAR-10 & Tiny-ImageNet 实验 1（50% 主比较 + 共享预热）**。这批直接决定部署耗时、冷启动成本、达标时间（实验 3）和回本门槛 `M`，必须**独占 GPU**且**同组内使用同一型号显卡**。
+2. **B 类（单卡 2–3 进程并行，压总时长）**：**实验 2（补 30% & 70%）**、**实验 5（标签噪声）**、**实验 6（CIFAR-100）**、**全部选做实验**及 **3 种子补跑**。这批核心看准确率、配对差与鲁棒性，并发零影响（CIFAR 3 进程/波，Tiny-ImageNet 2 进程/波，统一 `OMP_NUM_THREADS=2`）。
 3. **防冲突规则**：同 `(dataset, condition, seed)` 先跑完 1 次 `warmup` 再并行；并行调用 `run_suite.py` 一律加 `--no-analyze`，全部 `wait` 后再单进程执行 `analyze` + `publish_results.py`。
 
 ---
 
 ## 2. 必做实验（A 类独占保计时 + B 类单卡并行，默认 `seed=42`）
 
-### 2.1 实验 5：决策间隔预实验（A 类：单卡独占串行 · `【同卡组①：必须与 2.2 同型号卡】`）
+### 2.1 实验 4：决策间隔预实验（A 类：单卡独占串行 · `【同卡组①：必须与 2.2 同型号卡】`）
 ```bash
 # 依次比较间隔 1 / 3 / 5；选中的间隔权重与真实独占耗时会被实验 1 自动复用、不重训
 python scripts/run_suite.py --exp interval_sweep --dataset cifar10 --no-analyze
@@ -62,7 +62,7 @@ cat outputs/dev/interval_sweep/cifar10/sweep_seed42.json
 
 ### 2.2 实验 1 & 3：CIFAR-10 50% 主比较与达标时间（A 类：单卡独占串行 · `【同卡组①：与 2.1 必须同型号卡】`）
 ```bash
-# 单卡独占跑完 7 种方法（自动共享 1 次预热、复用实验 5 的 PPO 权重，并生成汇总表与达标时间图）
+# 单卡独占跑完 7 种方法（自动共享 1 次预热、复用实验 4 的 PPO 权重，并生成汇总表与达标时间图）
 python scripts/run_suite.py --exp main_50 --dataset cifar10
 
 # 自动上传到 SwanLab + 魔搭 ModelScope
@@ -71,12 +71,11 @@ python scripts/publish_results.py --output-root outputs --swanlab-workspace echo
 
 ---
 
-### 2.3 实验 2（CIFAR-10 补 30% & 70%）+ 实验 4（冗余与覆盖消融）（3 进程并行 · `【可换卡】`）
+### 2.3 实验 2（CIFAR-10 补 30% & 70%）（单卡并行 · `【可换卡】`）
 ```bash
-# 第 1 波（3 进程）：30% PPO + 70% PPO + 实验 4 消融（复用干净共享预热）
+# 第 1 波（2 进程）：30% PPO + 70% PPO（复用干净共享预热）
 OMP_NUM_THREADS=2 python scripts/run_experiment.py --config configs/cifar10.yaml train_ppo --budget 0.30 --seed 42 > logs/c10_b30_train_ppo.log 2>&1 &
 OMP_NUM_THREADS=2 python scripts/run_experiment.py --config configs/cifar10.yaml train_ppo --budget 0.70 --seed 42 > logs/c10_b70_train_ppo.log 2>&1 &
-OMP_NUM_THREADS=2 python scripts/run_suite.py --exp ablation_redundancy --dataset cifar10 --no-analyze > logs/c10_ablation.log 2>&1 &
 wait
 
 # 第 2 波（3 进程）：30% 前 3 个方法
@@ -104,12 +103,12 @@ OMP_NUM_THREADS=2 python scripts/run_experiment.py --config configs/cifar10.yaml
 wait
 
 python scripts/run_experiment.py analyze
-python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/cifar10_exp2_4
+python scripts/publish_results.py --output-root outputs --swanlab-workspace echo2577 --swanlab-project ppo-data-pruning --modelscope-repo PPO_Data_Pruning/data_pruning --modelscope-prefix experiments/cifar10_exp2
 ```
 
 ---
 
-### 2.4 实验 6（CIFAR-10 10% & 20% 标签噪声）+ 实验 7（CIFAR-100）（单卡并行 · `【实验 6 可换卡；实验 7 独立组内同卡即可】`）
+### 2.4 实验 5（CIFAR-10 10% & 20% 标签噪声）+ 实验 6（CIFAR-100）（单卡并行 · `【实验 5 可换卡；实验 6 独立组内同卡即可】`）
 ```bash
 # 第 1 波（3 进程）：各自生成独立共享预热（noise_10 / noise_20 / cifar100）
 OMP_NUM_THREADS=2 python scripts/run_experiment.py --config configs/cifar10.yaml warmup --condition noise_10 --seed 42 > logs/c10_w_n10.log 2>&1 &
